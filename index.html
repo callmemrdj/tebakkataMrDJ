@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>NIHONGO QUEST</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  </head>
+  <body>
+    <div id="bg-grid"></div>
+    <canvas id="particles-canvas"></canvas>
+    <div class="scanlines"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div id="app">
+      <!-- ========== START ========== -->
+      <div class="screen active" id="screenStart">
+        <div class="text-center">
+          <div class="mb-4 opacity-40"><i class="fa-solid fa-language text-3xl glow-text"></i></div>
+          <h1 class="font-orbitron text-4xl sm:text-5xl font-black glow-text tracking-wider leading-tight">NIHONGO</h1>
+          <h2 class="font-orbitron text-2xl sm:text-3xl font-bold tracking-widest mt-1" style="color: var(--accent-dim)">With Mr.DJ</h2>
+          <div class="divider-glow my-5 mx-auto" style="max-width: 200px"></div>
+
+          <p class="text-xs uppercase tracking-widest mb-3" style="color: var(--fg-bright)">Pilih Mode</p>
+          <div class="mode-switch mb-6 mx-auto" style="max-width: 340px" id="modeSwitch">
+            <div class="slider left" id="modeSlider"></div>
+            <button class="mode-btn active" id="modeNormal" data-mode="normal">
+              <span class="mode-icon">漢字</span>
+              <span class="mode-arrow">Jepang → Indonesia</span>
+              <span class="mode-label">Tebak Arti</span>
+            </button>
+            <button class="mode-btn" id="modeReverse" data-mode="reverse">
+              <span class="mode-icon">ABC</span>
+              <span class="mode-arrow">Indonesia → Jepang</span>
+              <span class="mode-label">Temukan Kanji</span>
+            </button>
+          </div>
+
+          <div class="glass-card p-5 sm:p-6 mb-6 text-left relative">
+            <div class="corner-deco tl"></div>
+            <div class="corner-deco tr"></div>
+            <div class="corner-deco bl"></div>
+            <div class="corner-deco br"></div>
+            <div class="mb-4">
+              <label class="block text-xs uppercase tracking-widest mb-2" style="color: var(--fg-bright)"><i class="fa-solid fa-list-ol mr-1"></i> Jumlah Soal</label>
+              <div class="toggle-group" id="toggleCount">
+                <button class="toggle-pill" data-value="10">10</button>
+                <button class="toggle-pill selected" data-value="20">20</button>
+                <button class="toggle-pill" data-value="30">30</button>
+                <button class="toggle-pill" data-value="0">Tak Hingga</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-widest mb-2" style="color: var(--fg-bright)"><i class="fa-solid fa-clock mr-1"></i> Waktu</label>
+              <div class="toggle-group" id="toggleTime">
+                <button class="toggle-pill" data-value="60">1m</button>
+                <button class="toggle-pill selected" data-value="90">1.5m</button>
+                <button class="toggle-pill" data-value="120">2m</button>
+                <button class="toggle-pill" data-value="300">5m</button>
+                <button class="toggle-pill" data-value="600">10m</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary text-lg" id="btnStart" style="animation: pulseGlow 2.5s ease-in-out infinite">MULAI</button>
+
+          <div class="mt-5">
+            <button class="nav-link" id="btnWordList">
+              <i class="fa-solid fa-book-open" style="color: var(--fg-bright)"></i>
+              <span>Lihat Daftar Kosakata</span>
+              <i class="fa-solid fa-chevron-right" style="font-size: 10px; opacity: 0.4"></i>
+            </button>
+          </div>
+
+          <p class="text-xs mt-4" style="color: var(--fg-muted); opacity: 0.4"><i class="fa-regular fa-keyboard mr-1"></i> Tekan 1-9 untuk memilih jawaban</p>
+        </div>
+      </div>
+
+      <!-- ========== WORD LIST ========== -->
+      <div class="screen scrollable" id="screenWordList">
+        <div class="wl-header">
+          <button class="wl-back" id="wlBack" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button>
+          <div>
+            <div class="wl-title">DAFTAR KOSAKATA</div>
+            <div class="text-xs mt-1" style="color: var(--fg-bright)"><span id="wlTotalCount">85</span> kata</div>
+          </div>
+        </div>
+
+        <div class="wl-search-wrap">
+          <i class="fa-solid fa-magnifying-glass wl-search-icon"></i>
+          <input type="text" class="wl-search" id="wlSearch" placeholder="Cari kanji, hiragana, atau arti..." autocomplete="off" />
+        </div>
+
+        <div class="wl-cats" id="wlCats">
+          <button class="wl-cat active" data-cat="all">Semua<span class="wl-cat-count" id="wlCountAll">85</span></button>
+          <button class="wl-cat" data-cat="kata-benda">Kata Benda<span class="wl-cat-count" id="wlCountNoun"></span></button>
+          <button class="wl-cat" data-cat="kata-kerja">Kata Kerja<span class="wl-cat-count" id="wlCountVerb"></span></button>
+          <button class="wl-cat" data-cat="kata-sifat">Kata Sifat<span class="wl-cat-count" id="wlCountAdj"></span></button>
+          <button class="wl-cat" data-cat="kata-keterangan">Kata Keterangan<span class="wl-cat-count" id="wlCountAdv"></span></button>
+        </div>
+
+        <div class="wl-count" id="wlVisibleCount"></div>
+        <div class="wl-list" id="wlList"></div>
+      </div>
+
+      <!-- ========== GAME ========== -->
+      <div class="screen" id="screenGame">
+        <div class="timer-bar-track mb-3"><div class="timer-bar-fill" id="timerBarFill" style="width: 100%"></div></div>
+        <div class="flex items-center justify-between mb-4 px-1">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-stopwatch text-sm" style="color: var(--accent-dim)"></i>
+            <span class="font-orbitron text-base sm:text-lg font-bold" id="timerDisplay" style="color: var(--fg-bright)">1:30</span>
+          </div>
+          <div class="text-center">
+            <span class="font-orbitron text-sm font-bold" style="color: var(--fg-muted)">
+              <span id="progressCurrent" style="color: var(--fg-bright)">0</span>
+              <span id="progressSeparator">/</span>
+              <span id="progressTotal">20</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div id="comboBadge" class="combo-badge"><i class="fa-solid fa-fire"></i><span id="comboText">0</span></div>
+            <div class="font-orbitron text-base sm:text-lg font-bold" style="color: var(--accent)"><span id="scoreDisplay">0</span></div>
+          </div>
+        </div>
+        <div class="text-center mb-3">
+          <span class="mode-tag" id="modeTag"><i class="fa-solid fa-arrow-right-arrow-left mr-1"></i><span id="modeTagText">JP → ID</span></span>
+        </div>
+        <div class="glass-card p-5 sm:p-7 mb-4 text-center relative" id="questionCard">
+          <div class="corner-deco tl"></div>
+          <div class="corner-deco tr"></div>
+          <div class="corner-deco bl"></div>
+          <div class="corner-deco br"></div>
+          <p class="text-xs uppercase tracking-widest mb-3" style="color: var(--fg-muted)" id="questionLabel"><i class="fa-solid fa-crosshairs mr-1"></i> Tebak Arti Kata</p>
+          <div id="questionArea"></div>
+        </div>
+
+        <div class="answers-grid" id="answersGrid"></div>
+
+        <div class="glass-card p-5 sm:p-7 mb-4 text-center relative">
+          <button class="btn-primary text-lg" id="btnNyerah" style="animation: pulseGlow 2.5s ease-in-out infinite">Lewat</button>
+        </div>
+
+        <button class="wl-backhome" id="toMenu" aria-label="Kembali"><i class="fa-solid fa-chevron-left">Home</i></button>
+        <p class="text-center text-xs mt-3 hidden sm:block" style="color: var(--fg-muted); opacity: 0.3"><i class="fa-regular fa-keyboard mr-1"></i> Gunakan tombol 1-9 di keyboard</p>
+      </div>
+
+      <!-- ========== RESULT ========== -->
+      <div class="screen" id="screenResult">
+        <div class="text-center">
+          <p class="text-xs uppercase tracking-widest mb-2" style="color: var(--fg-muted)"><i class="fa-solid fa-flag-checkered mr-1"></i> Misi Selesai</p>
+          <div class="grade-letter mb-1" id="gradeLetter">A</div>
+          <div class="divider-glow my-4 mx-auto" style="max-width: 160px"></div>
+          <div class="mb-2">
+            <span class="mode-tag mb-3" id="resultModeTag"><i class="fa-solid fa-arrow-right-arrow-left mr-1"></i><span id="resultModeText">JP → ID</span></span>
+          </div>
+          <div class="mb-5">
+            <span class="font-orbitron text-3xl font-black glow-text" id="finalScore">1250</span>
+            <p class="text-xs mt-1" style="color: var(--fg-muted)">TOTAL SKOR</p>
+          </div>
+          <div class="glass-card p-1 mb-7">
+            <div class="grid grid-cols-3 gap-0">
+              <div class="stat-item">
+                <div class="stat-value" style="color: var(--accent)" id="statCorrect">18</div>
+                <div class="stat-label">Benar</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" style="color: var(--danger)" id="statWrong">2</div>
+                <div class="stat-label">Salah</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="statAccuracy">90%</div>
+                <div class="stat-label">Akurasi</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="statAvgTime">2.3s</div>
+                <div class="stat-label">Rata-rata</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" style="color: #ff8833" id="statBestCombo">5</div>
+                <div class="stat-label">Max Combo</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="statAnswered">20</div>
+                <div class="stat-label">Dijawab</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button class="btn-primary" id="btnPlayAgain"><i class="fa-solid fa-rotate-right mr-2"></i>Main Lagi</button>
+            <button class="btn-primary" id="btnSwitchMode" style="border-color: var(--warning); color: var(--warning)"><i class="fa-solid fa-arrows-rotate mr-2"></i>Ganti Mode</button>
+            <button class="btn-primary" id="btnBackMenu" style="background: transparent; border-color: var(--border)"><i class="fa-solid fa-house mr-2"></i>Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="data/datakata.js"></script>
+    <script src="js/tebakkata.js"></script>
+  </body>
+</html>
